@@ -184,7 +184,7 @@ docker compose logs -f app      # 로그 보기
 | Grafana ("Moviebot 운영" 대시보드) | http://localhost:3000 (`.env` 의 Grafana 계정) |
 | Prometheus | http://localhost:9090 |
 
-Prometheus·Grafana 는 `127.0.0.1` 에만 열립니다. 서버에 배포했다면 SSH 터널로 접속합니다: `ssh -L 3000:localhost:3000 사용자@서버`
+앱(8080)·MySQL(3306)·Prometheus·Grafana 는 모두 `127.0.0.1` 에만 열립니다. 서버에 배포했다면 SSH 터널로 접속합니다: `ssh -L 3000:localhost:3000 사용자@서버`
 
 ### 5. 종료
 
