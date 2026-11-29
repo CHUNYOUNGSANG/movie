@@ -173,7 +173,7 @@ public class CgvCrawler implements MovieCrawler {
                     log.warn("CGV 스케줄 조회 실패 (movNo={}, siteNo={}): {}", movNo.get(), siteNo, e.getMessage());
                 }
             }
-            if (failed == siteNos.size()) {
+            if (lastFailure != null && failed == siteNos.size()) {
                 throw new CrawlException(lastFailure.getReason(),
                         "CGV 스케줄 조회가 모든 극장(" + failed + "곳)에서 실패: " + lastFailure.getMessage(), lastFailure);
             }
@@ -211,9 +211,9 @@ public class CgvCrawler implements MovieCrawler {
 
     // ── 영화 검색 ──────────────────────────────────────────────
 
-    /** 영화 번호. 검색 결과에 없으면 empty, 검색 API 호출이 실패하면 CrawlException */
     /**
-     * 영화 번호 찾기. CGV 검색은 띄어쓰기에 민감하므로 입력 그대로 → 첫 단어 순으로 넓혀 검색하고,
+     * 영화 번호 찾기. 검색 결과에 없으면 empty, 검색 API 호출이 실패하면 CrawlException.
+     * CGV 검색은 띄어쓰기에 민감하므로 입력 그대로 → 첫 단어 순으로 넓혀 검색하고,
      * 결과는 공백·문장부호를 뺀 제목끼리 비교한다.
      */
     private Optional<String> findMovNo(Session session, String movieTitle) {
@@ -224,7 +224,7 @@ public class CgvCrawler implements MovieCrawler {
 
             JsonNode root = readJson(getJson(session, url), url);
             if (root.path("statusCode").asInt(-1) != 0) {
-                log.warn("CGV 영화 검색 statusCode={} [{}]", root.path("statusCode").asText(), keyword);
+                log.warn("CGV 영화 검색 statusCode={} [{}]", root.path("statusCode").asString(), keyword);
                 continue;
             }
             Optional<String> movNo = pickMovNo(root.path("data"), movieTitle);
@@ -247,9 +247,9 @@ public class CgvCrawler implements MovieCrawler {
         if (wanted.isEmpty()) return Optional.empty();
         String partial = null;
         for (JsonNode movie : data) {
-            String nm = normalizeTitle(movie.path("movNm").asText(""));
-            if (nm.equals(wanted)) return Optional.of(movie.path("movNo").asText());
-            if (partial == null && nm.contains(wanted)) partial = movie.path("movNo").asText();
+            String nm = normalizeTitle(movie.path("movNm").asString(""));
+            if (nm.equals(wanted)) return Optional.of(movie.path("movNo").asString());
+            if (partial == null && nm.contains(wanted)) partial = movie.path("movNo").asString();
         }
         return Optional.ofNullable(partial);
     }
@@ -285,14 +285,14 @@ public class CgvCrawler implements MovieCrawler {
     }
 
     private ScreeningResult toResult(JsonNode item) {
-        String siteNm  = item.path("siteNm").asText();   // "CGV 영등포타임스퀘어"
-        String scnsNm  = item.path("scnsNm").asText();   // "SCREENX관 (리클라이너)"
-        String movNm   = item.path("movNm").asText();    // "스파이더맨-브랜드 뉴 데이"
-        String scnYmd  = item.path("scnYmd").asText();   // "20260907"
-        String startTm = item.path("scnsrtTm").asText(); // "0840"
+        String siteNm  = item.path("siteNm").asString();   // "CGV 영등포타임스퀘어"
+        String scnsNm  = item.path("scnsNm").asString();   // "SCREENX관 (리클라이너)"
+        String movNm   = item.path("movNm").asString();    // "스파이더맨-브랜드 뉴 데이"
+        String scnYmd  = item.path("scnYmd").asString();   // "20260907"
+        String startTm = item.path("scnsrtTm").asString(); // "0840"
         int    seats   = item.path("frSeatCnt").asInt(-1);
-        String movNo   = item.path("movNo").asText();
-        String siteNo  = item.path("siteNo").asText();
+        String movNo   = item.path("movNo").asString();
+        String siteNo  = item.path("siteNo").asString();
 
         LocalDate date = LocalDate.parse(scnYmd, YMD);
         LocalTime time = parseTime(startTm);
