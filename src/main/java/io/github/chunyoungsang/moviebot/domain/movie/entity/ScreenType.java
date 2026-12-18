@@ -22,6 +22,7 @@ public class ScreenType {
         if (upper.contains("IMAX"))    return "IMAX";
         if (upper.contains("SCREENX")) return "ScreenX";
         if (upper.contains("4DX"))     return "4DX";
+        if (upper.contains("THX"))     return "THX";
         if (upper.contains("SUITE"))   return "SUITE";
         return "일반";
     }
