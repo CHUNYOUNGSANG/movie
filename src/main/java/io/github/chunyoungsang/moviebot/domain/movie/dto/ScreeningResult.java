@@ -16,11 +16,4 @@ public record ScreeningResult(
         int availableSeats,
         boolean bookingOpen,
         String bookingUrl
-) {
-    /** 중복 알림 방지용 고유 키 */
-    public String uniqueKey() {
-        return String.join("|", cinema, theater, movieTitle,
-                date.toString(),
-                time != null ? time.toString() : "");
-    }
-}
+) {}

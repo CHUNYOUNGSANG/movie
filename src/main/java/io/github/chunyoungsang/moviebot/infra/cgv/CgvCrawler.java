@@ -121,11 +121,6 @@ public class CgvCrawler implements MovieCrawler {
     public String getCinemaName() { return "CGV"; }
 
     @Override
-    public List<ScreeningResult> crawl(String movieTitle, LocalDate date) {
-        return crawl(movieTitle, null, date);
-    }
-
-    @Override
     public List<ScreeningResult> crawl(String movieTitle, String siteHint, LocalDate date) {
         Session session;
         try {

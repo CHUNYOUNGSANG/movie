@@ -20,10 +20,6 @@ public interface MovieCrawler {
 
     String getCinemaName();
 
-    List<ScreeningResult> crawl(String movieTitle, LocalDate date);
-
-    // siteHint: 영화관별 극장 식별자 (CGV=siteNo). null이면 전체 극장 조회 시도
-    default List<ScreeningResult> crawl(String movieTitle, String siteHint, LocalDate date) {
-        return crawl(movieTitle, date);
-    }
+    /** siteHint: 지점명 (CGV 는 지원 지점이면 그 지점만 조회). null 이면 지원 지점 전체 조회 */
+    List<ScreeningResult> crawl(String movieTitle, String siteHint, LocalDate date);
 }
