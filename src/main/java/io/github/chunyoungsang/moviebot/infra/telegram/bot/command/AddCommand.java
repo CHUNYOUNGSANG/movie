@@ -2,6 +2,8 @@ package io.github.chunyoungsang.moviebot.infra.telegram.bot.command;
 
 import io.github.chunyoungsang.moviebot.global.exception.BusinessException;
 
+import io.github.chunyoungsang.moviebot.domain.movie.catalog.SupportedBranch;
+import io.github.chunyoungsang.moviebot.domain.movie.catalog.SupportedScreenType;
 import io.github.chunyoungsang.moviebot.domain.notification.dto.NotificationRegisterRequest;
 import io.github.chunyoungsang.moviebot.domain.notification.service.NotificationService;
 import io.github.chunyoungsang.moviebot.infra.telegram.bot.BotCommand;
@@ -35,7 +37,10 @@ public class AddCommand implements BotCommand {
 
             · 날짜는 YYYY-MM-DD
             · 지점은 필수, 관종류를 빼면 그 지점의 전체 관
-            · 제목에 띄어쓰기가 있어도 됩니다 (날짜 앞까지가 제목)""";
+            · 제목에 띄어쓰기가 있어도 됩니다 (날짜 앞까지가 제목)
+            """
+            + "· 지점: " + SupportedBranch.displayNames() + "\n"
+            + "· 관종류: " + SupportedScreenType.displayNames();
 
     @Override
     public void handle(BotMessage message) {
@@ -91,8 +96,9 @@ public class AddCommand implements BotCommand {
 
                     예매가 오픈되면 바로 알려드릴게요 🎬""",
                     movieTitle, targetDate,
-                    branchName,
-                    screenTypeName != null ? screenTypeName : "전체 관"
+                    SupportedBranch.find(branchName).map(SupportedBranch::displayName).orElse(branchName),
+                    screenTypeName == null ? "전체 관"
+                            : SupportedScreenType.find(screenTypeName).map(SupportedScreenType::displayName).orElse(screenTypeName)
             ));
             log.info("알림 신청 (텔레그램): chatId={}, movie={}, date={}", chatId, movieTitle, targetDate);
         } catch (BusinessException e) {   // 가입 전 사용자 등 (예상하지 못한 오류는 폴러가 로그로 남김)

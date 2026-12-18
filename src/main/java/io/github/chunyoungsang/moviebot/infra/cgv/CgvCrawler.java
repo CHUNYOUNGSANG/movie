@@ -1,5 +1,6 @@
 package io.github.chunyoungsang.moviebot.infra.cgv;
 
+import io.github.chunyoungsang.moviebot.domain.movie.catalog.SupportedBranch;
 import io.github.chunyoungsang.moviebot.domain.movie.crawler.MovieCrawler;
 import io.github.chunyoungsang.moviebot.domain.movie.crawler.CrawlException;
 
@@ -22,6 +23,7 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /**
  * Playwright 기반 CGV 크롤러.
@@ -38,19 +40,9 @@ public class CgvCrawler implements MovieCrawler {
     private static final DateTimeFormatter YMD  = DateTimeFormatter.ofPattern("yyyyMMdd");
     private static final DateTimeFormatter HHMM = DateTimeFormatter.ofPattern("HHmm");
 
-    // 극장명 → siteNo (Network 탭에서 확인된 값)
-    static final Map<String, String> THEATER_SITE_NO = new LinkedHashMap<>(Map.of(
-            "영등포", "0059",
-            "영등포타임스퀘어", "0059",
-            "용산", "0013",
-            "용산아이파크몰", "0013",
-            "강남", "0056",
-            "홍대", "0212",
-            "신촌", "0086",
-            "왕십리", "0215",
-            "건대입구", "0208",
-            "여의도", "0219"
-    ));
+    // 지점명 → siteNo. 지점 목록은 SupportedBranch 한 곳에서 관리한다 (siteNo 는 Network 탭에서 확인한 값)
+    static final Map<String, String> THEATER_SITE_NO = Arrays.stream(SupportedBranch.values())
+            .collect(Collectors.toMap(SupportedBranch::displayName, SupportedBranch::siteNo, (a, b) -> a, LinkedHashMap::new));
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -337,11 +329,10 @@ public class CgvCrawler implements MovieCrawler {
 
     private List<String> resolveSiteNos(String siteHint) {
         if (siteHint != null) {
-            String found = THEATER_SITE_NO.entrySet().stream()
-                    .filter(e -> siteHint.contains(e.getKey()) || e.getKey().contains(siteHint))
-                    .map(Map.Entry::getValue)
-                    .findFirst().orElse(null);
-            if (found != null) return List.of(found);
+            // 이름 일부만 겹쳐도 같은 지점으로 보면 다른 지점을 조회하므로 정확히 같은 이름·별칭만 인정한다
+            Optional<SupportedBranch> found = SupportedBranch.find(siteHint);
+            if (found.isPresent()) return List.of(found.get().siteNo());
+            // 지점 검증을 넣기 전에 저장된 신청만 여기로 온다
             log.warn("CGV: 알 수 없는 극장 [{}] → 전체 조회", siteHint);
         }
         return new ArrayList<>(new LinkedHashSet<>(THEATER_SITE_NO.values()));

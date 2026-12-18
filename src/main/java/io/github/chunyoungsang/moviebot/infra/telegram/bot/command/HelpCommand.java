@@ -1,5 +1,7 @@
 package io.github.chunyoungsang.moviebot.infra.telegram.bot.command;
 
+import io.github.chunyoungsang.moviebot.domain.movie.catalog.SupportedBranch;
+import io.github.chunyoungsang.moviebot.domain.movie.catalog.SupportedScreenType;
 import io.github.chunyoungsang.moviebot.infra.telegram.bot.BotCommand;
 import io.github.chunyoungsang.moviebot.infra.telegram.bot.BotMessage;
 import io.github.chunyoungsang.moviebot.infra.telegram.client.TelegramClient;
@@ -25,6 +27,8 @@ public class HelpCommand implements BotCommand {
 
             <b>알림 신청</b>
             /add [영화제목] [날짜] [지점] [관종류(선택)]
+            · 지점: %s
+            · 관종류: %s
 
             <b>예시</b>
             /add 스파이더맨 2026-09-04 영등포
@@ -34,7 +38,7 @@ public class HelpCommand implements BotCommand {
             /cancel [번호]  ← /list 에서 확인한 번호
 
             📌 예매가 오픈되면 자동으로 알림을 드립니다!
-            """;
+            """.formatted(SupportedBranch.displayNames(), SupportedScreenType.displayNames());
 
     private final TelegramClient telegramClient;
 

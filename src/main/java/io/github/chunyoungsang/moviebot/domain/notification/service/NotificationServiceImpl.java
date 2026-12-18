@@ -1,5 +1,7 @@
 package io.github.chunyoungsang.moviebot.domain.notification.service;
 
+import io.github.chunyoungsang.moviebot.domain.movie.catalog.SupportedBranch;
+import io.github.chunyoungsang.moviebot.domain.movie.catalog.SupportedScreenType;
 import io.github.chunyoungsang.moviebot.domain.notification.exception.NotificationErrorCode;
 import io.github.chunyoungsang.moviebot.global.exception.BusinessException;
 
@@ -57,18 +59,23 @@ public class NotificationServiceImpl implements NotificationService {
         if (req.branchName() == null || req.branchName().isBlank()) {
             throw new BusinessException(NotificationErrorCode.BRANCH_REQUIRED, "title=" + title);
         }
+        // 크롤러가 조회할 수 없는 지점·관은 알림이 영영 오지 않으므로 신청 단계에서 거르고, 정해진 이름으로 저장한다
+        SupportedBranch branch = SupportedBranch.find(req.branchName())
+                .orElseThrow(() -> new BusinessException(NotificationErrorCode.UNSUPPORTED_BRANCH, "branch=" + req.branchName()));
+        SupportedScreenType screen = null;
+        if (req.screenTypeName() != null && !req.screenTypeName().isBlank()) {
+            screen = SupportedScreenType.find(req.screenTypeName())
+                    .orElseThrow(() -> new BusinessException(
+                            NotificationErrorCode.UNSUPPORTED_SCREEN_TYPE, "screenType=" + req.screenTypeName()));
+        }
 
         User user = userService.getByChatIdOrThrow(req.chatId());
 
         Movie movie = movieService.findOrCreateMovie(title);
 
         String brand = req.brand() != null ? req.brand() : "CGV";
-        Theater theater = movieService.findOrCreateTheater(brand, req.branchName().strip());
-
-        ScreenType screenType = null;
-        if (req.screenTypeName() != null && !req.screenTypeName().isBlank()) {
-            screenType = movieService.findOrCreateScreenType(req.screenTypeName());
-        }
+        Theater theater = movieService.findOrCreateTheater(brand, branch.displayName());
+        ScreenType screenType = screen == null ? null : movieService.findOrCreateScreenType(screen.displayName());
 
         // 같은 사용자의 대기 중인 같은 조건 신청 (알림이 두 번 가고 크롤링만 늘어난다). 위에서 만든 영화 등은 롤백된다
         if (notificationSubscriptionRepository.existsPendingDuplicate(user, movie, theater, screenType, req.targetDate())) {
