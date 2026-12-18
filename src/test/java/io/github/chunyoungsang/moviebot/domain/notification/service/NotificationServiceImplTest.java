@@ -132,6 +132,36 @@ class NotificationServiceImplTest {
         }
 
         @Test
+        @DisplayName("지원하지 않는 지점이면 UNSUPPORTED_BRANCH, 지원하지 않는 관이면 UNSUPPORTED_SCREEN_TYPE. 사용자 조회 전에 거른다")
+        void rejectsUnsupportedBranchAndScreenType() {
+            assertThatThrownBy(() -> service.register(new NotificationRegisterRequest(
+                    "111", "스파이더맨", "CGV", "판교", null, TODAY)))
+                    .extracting(e -> ((BusinessException) e).getErrorCode())
+                    .isEqualTo(NotificationErrorCode.UNSUPPORTED_BRANCH);
+            assertThatThrownBy(() -> service.register(new NotificationRegisterRequest(
+                    "111", "스파이더맨", "CGV", "영등포", "돌비", TODAY)))
+                    .extracting(e -> ((BusinessException) e).getErrorCode())
+                    .isEqualTo(NotificationErrorCode.UNSUPPORTED_SCREEN_TYPE);
+            then(userService).shouldHaveNoInteractions();
+            then(notificationSubscriptionRepository).should(never()).save(any());
+        }
+
+        @Test
+        @DisplayName("지점 별칭 · 관 한글 표기는 정해진 이름으로 바꿔 저장한다 (같은 지점이 이름 때문에 따로 묶이지 않게)")
+        void normalizesBranchAndScreenType() {
+            given(userService.getByChatIdOrThrow("111")).willReturn(user("111"));
+            given(movieService.findOrCreateMovie("스파이더맨")).willReturn(movie("스파이더맨"));
+            given(movieService.findOrCreateTheater("CGV", "영등포")).willReturn(theater("CGV", "영등포"));
+            given(movieService.findOrCreateScreenType("IMAX")).willReturn(screenType("IMAX"));
+            given(notificationSubscriptionRepository.save(any())).willAnswer(i -> i.getArgument(0));
+
+            service.register(new NotificationRegisterRequest("111", "스파이더맨", "CGV", "영등포타임스퀘어", "아이맥스", TODAY));
+
+            then(movieService).should().findOrCreateTheater("CGV", "영등포");
+            then(movieService).should().findOrCreateScreenType("IMAX");
+        }
+
+        @Test
         @DisplayName("제목 앞뒤 공백은 지우고 저장한다 (같은 영화가 공백 때문에 따로 생기지 않게)")
         void stripsTitle() {
             given(userService.getByChatIdOrThrow("111")).willReturn(user("111"));

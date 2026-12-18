@@ -36,6 +36,14 @@ class CgvCrawlerTest {
         }
 
         @Test
+        @DisplayName("이름 일부만 겹치는 지점은 그 지점으로 보지 않는다 (다른 지점 조회 방지, 검증 이전 신청은 전체 조회)")
+        void doesNotMatchPartialBranchName() throws Exception {
+            List<String> result = invokeSiteNos("강남구청");
+
+            assertThat(result).hasSize(8);
+        }
+
+        @Test
         @DisplayName("모르는 지점명이면 전체 siteNo 목록을 반환한다")
         void returnsAllSiteNosForUnknownBranch() throws Exception {
             List<String> result = invokeSiteNos("존재하지않는극장");
