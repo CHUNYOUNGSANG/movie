@@ -35,15 +35,6 @@ public class PerThreadResource<T extends AutoCloseable> {
         return resource;
     }
 
-    /** 현재 스레드의 인스턴스를 닫고 버린다 (다음 get() 에서 새로 만든다) */
-    public void discardCurrent() {
-        T resource = perThread.get();
-        if (resource == null) return;
-        perThread.remove();
-        all.remove(resource);
-        closeQuietly(resource);
-    }
-
     /** 만들어진 모든 인스턴스를 닫는다 (애플리케이션 종료 시) */
     public void closeAll() {
         for (T resource : all) {

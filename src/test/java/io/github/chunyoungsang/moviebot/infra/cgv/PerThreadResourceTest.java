@@ -69,19 +69,6 @@ class PerThreadResourceTest {
     }
 
     @Test
-    @DisplayName("discardCurrent 하면 닫고, 다음 get 에서 새로 만든다")
-    void discardCurrentClosesAndRecreates() {
-        PerThreadResource<FakeSession> resource = new PerThreadResource<>(FakeSession::new);
-        FakeSession first = resource.get();
-
-        resource.discardCurrent();
-
-        assertThat(first.closed).isTrue();
-        assertThat(resource.get()).isNotSameAs(first);
-        assertThat(resource.size()).isEqualTo(1);
-    }
-
-    @Test
     @DisplayName("closeAll 은 만들어진 모든 인스턴스를 닫는다")
     void closeAllClosesEveryInstance() throws Exception {
         PerThreadResource<FakeSession> resource = new PerThreadResource<>(FakeSession::new);

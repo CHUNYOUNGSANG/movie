@@ -33,7 +33,7 @@ public class LoadTestMovieCrawler implements MovieCrawler {
     }
 
     @Override
-    public List<ScreeningResult> crawl(String movieTitle, LocalDate date) {
+    public List<ScreeningResult> crawl(String movieTitle, String siteHint, LocalDate date) {
         try {
             Thread.sleep(delay.toMillis());
         } catch (InterruptedException e) {

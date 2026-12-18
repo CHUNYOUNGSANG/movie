@@ -22,7 +22,7 @@ class LoadTestMovieCrawlerTest {
         LocalDate date = LocalDate.of(2026, 12, 1);
 
         long start = System.nanoTime();
-        List<ScreeningResult> results = crawler.crawl("부하테스트 영화 1", date);
+        List<ScreeningResult> results = crawler.crawl("부하테스트 영화 1", null, date);
         long elapsedMs = (System.nanoTime() - start) / 1_000_000;
 
         assertThat(elapsedMs).isGreaterThanOrEqualTo(50);
