@@ -71,7 +71,7 @@ class ApiAuthenticationTest {
         userService.activate(BOB, "bob");
         notificationService.register(new NotificationRegisterRequest(ALICE, "위키드", "CGV", "강남", "IMAX", TestDates.future()));
         bobSubscriptionId = notificationService.register(
-                new NotificationRegisterRequest(BOB, "파묘", "CGV", null, null, TestDates.future().plusDays(1))).getSubscriptionId();
+                new NotificationRegisterRequest(BOB, "파묘", "CGV", "영등포", null, TestDates.future().plusDays(1))).getSubscriptionId();
     }
 
     @Test

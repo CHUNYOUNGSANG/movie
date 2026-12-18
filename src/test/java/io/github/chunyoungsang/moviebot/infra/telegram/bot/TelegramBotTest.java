@@ -260,7 +260,7 @@ class TelegramBotTest {
         @Test
         @DisplayName("정상 입력이면 register를 호출하고 완료 메시지를 보낸다")
         void validInput_registersAndConfirms() {
-            service.processUpdate(update("111", "chun", "/add 스파이더맨 2026-09-04"));
+            service.processUpdate(update("111", "chun", "/add 스파이더맨 2026-09-04 영등포"));
 
             then(notificationService).should().register(any());
             then(messageSender).should().sendMessage(eq("111"), contains("알림 신청 완료"));
@@ -276,6 +276,15 @@ class TelegramBotTest {
                             && r.targetDate().equals(LocalDate.of(2026, 11, 26))
                             && "용산".equals(r.branchName())
                             && "IMAX".equals(r.screenTypeName())));
+        }
+
+        @Test
+        @DisplayName("지점이 없으면 register를 호출하지 않고 지점 입력을 안내한다")
+        void noBranch_sendsBranchRequired() {
+            service.processUpdate(update("111", "chun", "/add 스파이더맨 2026-09-04"));
+
+            then(notificationService).should(never()).register(any());
+            then(messageSender).should().sendMessage(eq("111"), contains("지점을 입력"));
         }
 
         @Test
@@ -311,7 +320,7 @@ class TelegramBotTest {
         void unknownUser_guidesToStart() {
             given(notificationService.register(any())).willThrow(new BusinessException(UserErrorCode.USER_NOT_FOUND));
 
-            service.processUpdate(update("999", "new", "/add 스파이더맨 2026-09-04"));
+            service.processUpdate(update("999", "new", "/add 스파이더맨 2026-09-04 영등포"));
 
             then(messageSender).should().sendMessage("999", "❌ 등록된 사용자가 없습니다. /start 를 먼저 입력하세요.");
         }

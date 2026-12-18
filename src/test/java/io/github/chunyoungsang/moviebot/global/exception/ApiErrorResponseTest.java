@@ -77,18 +77,21 @@ class ApiErrorResponseTest {
     @DisplayName("가입하지 않은 사용자로 신청하면 404 USER_NOT_FOUND")
     void registerWithUnknownUser() throws Exception {
         var response = send("POST", "/api/notifications", tokenOf("999"),
-                "{\"movieTitle\":\"위키드\",\"targetDate\":\"" + TestDates.future() + "\"}");
+                "{\"movieTitle\":\"위키드\",\"branchName\":\"영등포\",\"targetDate\":\"" + TestDates.future() + "\"}");
 
         assertError(response, 404, "USER_NOT_FOUND");
     }
 
     @Test
-    @DisplayName("지난 날짜로 신청하면 400 TARGET_DATE_PAST, 같은 조건으로 두 번 신청하면 409 DUPLICATE_SUBSCRIPTION")
+    @DisplayName("지난 날짜면 400 TARGET_DATE_PAST, 지점이 없으면 400 BRANCH_REQUIRED, 같은 조건으로 두 번 신청하면 409 DUPLICATE_SUBSCRIPTION")
     void registerValidation() throws Exception {
         String past = "{\"movieTitle\":\"위키드\",\"targetDate\":\"" + TestDates.today().minusDays(1) + "\"}";
         assertError(send("POST", "/api/notifications", tokenOf("111"), past), 400, "TARGET_DATE_PAST");
 
-        String body = "{\"movieTitle\":\"파묘\",\"targetDate\":\"" + TestDates.future() + "\"}";
+        String noBranch = "{\"movieTitle\":\"파묘\",\"targetDate\":\"" + TestDates.future() + "\"}";
+        assertError(send("POST", "/api/notifications", tokenOf("111"), noBranch), 400, "BRANCH_REQUIRED");
+
+        String body = "{\"movieTitle\":\"파묘\",\"branchName\":\"영등포\",\"targetDate\":\"" + TestDates.future() + "\"}";
         assertThat(send("POST", "/api/notifications", tokenOf("111"), body).statusCode()).isEqualTo(200);
         assertError(send("POST", "/api/notifications", tokenOf("111"), body), 409, "DUPLICATE_SUBSCRIPTION");
     }

@@ -16,7 +16,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.Arrays;
 
-/** /add [영화제목] [날짜] [지점(선택)] [관종류(선택)] — 알림 신청 */
+/** /add [영화제목] [날짜] [지점] [관종류(선택)] — 알림 신청 */
 @Slf4j
 @Order(2)
 @Component
@@ -27,13 +27,14 @@ public class AddCommand implements BotCommand {
     private final TelegramClient telegramClient;
 
     @Override public String name() { return "add"; }
-    @Override public String description() { return "영화 알림 신청 · 영화제목 날짜 [지점] [관]"; }
+    @Override public String description() { return "영화 알림 신청 · 영화제목 날짜 지점 [관]"; }
 
     private static final String USAGE = """
-            사용법: /add [영화제목] [날짜] [지점(선택)] [관종류(선택)]
+            사용법: /add [영화제목] [날짜] [지점] [관종류(선택)]
             예시: /add 슬픈 연대 2026-09-04 영등포 IMAX
 
             · 날짜는 YYYY-MM-DD
+            · 지점은 필수, 관종류를 빼면 그 지점의 전체 관
             · 제목에 띄어쓰기가 있어도 됩니다 (날짜 앞까지가 제목)""";
 
     @Override
@@ -68,7 +69,11 @@ public class AddCommand implements BotCommand {
         }
 
         String movieTitle = String.join(" ", Arrays.copyOfRange(parts, 0, dateIndex));
-        String branchName     = parts.length > dateIndex + 1 ? parts[dateIndex + 1] : null;
+        if (parts.length <= dateIndex + 1) {   // 지점이 빠짐
+            telegramClient.sendMessage(chatId, "❌ 지점을 입력해주세요.\n\n" + USAGE);
+            return;
+        }
+        String branchName     = parts[dateIndex + 1];
         String screenTypeName = parts.length > dateIndex + 2 ? parts[dateIndex + 2] : null;
 
         try {
@@ -86,7 +91,7 @@ public class AddCommand implements BotCommand {
 
                     예매가 오픈되면 바로 알려드릴게요 🎬""",
                     movieTitle, targetDate,
-                    branchName != null ? branchName : "전체 지점",
+                    branchName,
                     screenTypeName != null ? screenTypeName : "전체 관"
             ));
             log.info("알림 신청 (텔레그램): chatId={}, movie={}, date={}", chatId, movieTitle, targetDate);
