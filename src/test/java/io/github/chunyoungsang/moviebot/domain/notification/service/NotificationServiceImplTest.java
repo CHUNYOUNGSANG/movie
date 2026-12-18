@@ -119,13 +119,27 @@ class NotificationServiceImplTest {
         }
 
         @Test
+        @DisplayName("지점이 없거나 공백이면 BRANCH_REQUIRED, 사용자 조회 전에 거른다")
+        void rejectsMissingBranch() {
+            for (String branch : new String[]{null, " "}) {
+                assertThatThrownBy(() -> service.register(new NotificationRegisterRequest(
+                        "111", "스파이더맨", "CGV", branch, null, TODAY)))
+                        .extracting(e -> ((BusinessException) e).getErrorCode())
+                        .isEqualTo(NotificationErrorCode.BRANCH_REQUIRED);
+            }
+            then(userService).shouldHaveNoInteractions();
+            then(notificationSubscriptionRepository).should(never()).save(any());
+        }
+
+        @Test
         @DisplayName("제목 앞뒤 공백은 지우고 저장한다 (같은 영화가 공백 때문에 따로 생기지 않게)")
         void stripsTitle() {
             given(userService.getByChatIdOrThrow("111")).willReturn(user("111"));
             given(movieService.findOrCreateMovie("스파이더맨")).willReturn(movie("스파이더맨"));
+            given(movieService.findOrCreateTheater("CGV", "영등포")).willReturn(theater("CGV", "영등포"));
             given(notificationSubscriptionRepository.save(any())).willAnswer(i -> i.getArgument(0));
 
-            service.register(new NotificationRegisterRequest("111", "  스파이더맨 ", "CGV", null, null, TODAY));
+            service.register(new NotificationRegisterRequest("111", "  스파이더맨 ", "CGV", "영등포", null, TODAY));
 
             then(movieService).should().findOrCreateMovie("스파이더맨");
         }
@@ -137,8 +151,10 @@ class NotificationServiceImplTest {
             given(movieService.findOrCreateMovie("스파이더맨")).willReturn(movie("스파이더맨"));
             given(notificationSubscriptionRepository.existsPendingDuplicate(any(), any(), any(), any(), any())).willReturn(true);
 
+            given(movieService.findOrCreateTheater("CGV", "영등포")).willReturn(theater("CGV", "영등포"));
+
             assertThatThrownBy(() -> service.register(new NotificationRegisterRequest(
-                    "111", "스파이더맨", "CGV", null, null, TODAY)))
+                    "111", "스파이더맨", "CGV", "영등포", null, TODAY)))
                     .extracting(e -> ((BusinessException) e).getErrorCode()).isEqualTo(NotificationErrorCode.DUPLICATE_SUBSCRIPTION);
             then(notificationSubscriptionRepository).should(never()).save(any());
         }

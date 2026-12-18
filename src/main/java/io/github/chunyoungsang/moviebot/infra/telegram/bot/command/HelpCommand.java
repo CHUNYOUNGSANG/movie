@@ -24,10 +24,9 @@ public class HelpCommand implements BotCommand {
             /help    — 사용법 안내
 
             <b>알림 신청</b>
-            /add [영화제목] [날짜] [지점(선택)] [관종류(선택)]
+            /add [영화제목] [날짜] [지점] [관종류(선택)]
 
             <b>예시</b>
-            /add 스파이더맨 2026-09-04
             /add 스파이더맨 2026-09-04 영등포
             /add 스파이더맨 2026-09-04 영등포 IMAX
 

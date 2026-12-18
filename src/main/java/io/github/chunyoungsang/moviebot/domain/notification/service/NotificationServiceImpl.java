@@ -53,15 +53,17 @@ public class NotificationServiceImpl implements NotificationService {
             throw new BusinessException(NotificationErrorCode.TARGET_DATE_PAST, "date=" + req.targetDate());
         }
 
+        // 지점 없이 신청하면 크롤러가 아는 일부 지점만 조회해 알림이 오지 않을 수 있다 → 지점은 필수
+        if (req.branchName() == null || req.branchName().isBlank()) {
+            throw new BusinessException(NotificationErrorCode.BRANCH_REQUIRED, "title=" + title);
+        }
+
         User user = userService.getByChatIdOrThrow(req.chatId());
 
         Movie movie = movieService.findOrCreateMovie(title);
 
-        Theater theater = null;
-        if (req.branchName() != null && !req.branchName().isBlank()) {
-            String brand = req.brand() != null ? req.brand() : "CGV";
-            theater = movieService.findOrCreateTheater(brand, req.branchName());
-        }
+        String brand = req.brand() != null ? req.brand() : "CGV";
+        Theater theater = movieService.findOrCreateTheater(brand, req.branchName().strip());
 
         ScreenType screenType = null;
         if (req.screenTypeName() != null && !req.screenTypeName().isBlank()) {

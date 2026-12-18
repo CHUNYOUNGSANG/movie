@@ -145,7 +145,7 @@ class SubscriptionLifecycleTest {
     }
 
     private String register(String title, LocalDate date) {
-        return register(title, date, null);
+        return register(title, date, "영등포");
     }
 
     /** 결과: OK / 비즈니스 오류 코드 / 그 외 예외 이름 */
